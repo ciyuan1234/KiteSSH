@@ -2,9 +2,21 @@
   <img src="docs/app-icon.png" width="96" alt="KiteSSH App Icon" />
 </p>
 
-# KiteSSH
+<h1 align="center">KiteSSH</h1>
+
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ciyuan1234/KiteSSH/actions/workflows/ci.yml"><img src="https://github.com/ciyuan1234/KiteSSH/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/ciyuan1234/KiteSSH/releases/latest"><img src="https://img.shields.io/github/v/release/ciyuan1234/KiteSSH" alt="Release" /></a>
+  <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-blue" alt="License" /></a>
+</p>
 
 > A local-first, security-transparent cross-platform SSH & remote-ops workbench powered by a **GUI-free Rust core (`russh`, `russh-sftp`, `Argon2id`, `AES-256-GCM`, SQLite WAL)** and a **Tauri v2 + React 19 + Radix UI** adaptive Frosted-Glass shell.
+
+> Download pre-built installers for macOS (Apple Silicon / Intel), Windows (x64), and Linux (`.deb` / `.AppImage`) from [**GitHub Releases**](https://github.com/ciyuan1234/KiteSSH/releases/latest).
 
 ---
 
@@ -38,9 +50,9 @@ flowchart TD
 
 | Platform | Runtime Path | Shared Rust Core | Current Local Verification |
 | :--- | :--- | :--- | :--- |
-| **macOS (ARM64)** | Tauri v2 + `NSVisualEffect` Vibrancy | Full | **Built & verified locally** (`cargo test`, `clippy`, `tauri/custom-protocol`) |
-| **Windows** | Tauri v2 + Mica/Acrylic + `mstsc` | Full | Code gated; **not yet built/tested on Windows** |
-| **Linux** | Tauri v2 + CSS Glass + `xfreerdp` | Full | Code gated; **not yet built/tested on Linux desktop** (CI configured) |
+| **macOS (ARM64 / Intel)** | Tauri v2 + `NSVisualEffect` Vibrancy | Full | **Built & published via Release (Ed25519 signed)** |
+| **Windows (x64)** | Tauri v2 + Mica/Acrylic + `mstsc` | Full | **Built & published via GitHub Actions (`.msi` / `.exe`, signed)** |
+| **Linux (x64)** | Tauri v2 + CSS Glass + `xfreerdp` | Full | **Built, CI-tested & published via GitHub Actions (`.deb` / `.AppImage`, signed)** |
 | **iOS** | Tauri v2 Mobile (`#[cfg_attr(mobile, ...)]`) | SSH/SFTP/Vault/Sync (no local PTY / `.rdp`) | Mobile cfgs & touch UX implemented; **unverified** (missing `aarch64-apple-ios` Rust target) |
 | **Android** | Tauri v2 Mobile | SSH/SFTP/Vault/Sync (no local PTY / `.rdp`) | Mobile cfgs & touch UX implemented; **unverified** (missing Android SDK/NDK & Rust target) |
 | **HarmonyOS NEXT** | Separate ArkUI shell + Rust N-API FFI (not Tauri v2) | Pure Rust core decoupled & ready; HUKS adapter pending | **Unverified / architectural boundary only** (requires OHOS Rust target & ArkUI shell) |
