@@ -28,7 +28,9 @@ use std::{
     path::PathBuf,
     sync::Arc,
 };
-use tauri::{AppHandle, Emitter, Manager, State};
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+use tauri::Manager;
+use tauri::{AppHandle, Emitter, State};
 use tokio::sync::{RwLock, mpsc};
 use tracing_subscriber::EnvFilter;
 use uuid::Uuid;
