@@ -18,6 +18,8 @@ export interface AppSettings {
     themeMode: ThemeModeSetting;
     accent: AccentPreset;
     density: UiDensity;
+    autoCheckUpdates: boolean;
+    skippedUpdateVersion: string | null;
   };
   terminal: {
     fontFamily: string;

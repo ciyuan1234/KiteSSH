@@ -45,6 +45,7 @@ import { SnippetsDialog } from "@/components/SnippetsDialog";
 import { TelemetryDrawer } from "@/components/TelemetryDrawer";
 import { TerminalPane, type TerminalPaneHandle } from "@/components/TerminalPane";
 import { TunnelsView } from "@/components/TunnelsView";
+import { UpdateDialog } from "@/components/UpdateDialog";
 import { VaultUnlockScreen } from "@/components/VaultUnlockScreen";
 import { VncPane } from "@/components/VncPane";
 import { Badge } from "@/components/ui/badge";
@@ -68,6 +69,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { api, DEFAULT_SETTINGS, isTauri } from "@/lib/api";
 import { PROTOCOL_META, tr } from "@/lib/i18n";
+import { checkForUpdates, type UpdateCandidate } from "@/lib/updater";
 import { parseQuickConnect } from "@/lib/validation";
 import type {
   ApiErrorShape,
@@ -161,6 +163,11 @@ export function App() {
   const [hostPrefill, setHostPrefill] = useState<HostPrefill | null>(null);
   const [hostKeyPrompt, setHostKeyPrompt] = useState<HostKeyPrompt | null>(null);
 
+  const [appVersion, setAppVersion] = useState("0.1.1");
+  const [updateCandidate, setUpdateCandidate] = useState<UpdateCandidate | null>(null);
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+
   const terminalRefs = useRef<Map<string, TerminalPaneHandle>>(new Map());
   const lastActivityRef = useRef<number>(Date.now());
 
@@ -196,15 +203,61 @@ export function App() {
     }
   }, [refreshInventory]);
 
+  const runUpdateCheck = useCallback(
+    async (manual: boolean, versionOverride?: string, skippedOverride?: string | null) => {
+      setCheckingUpdate(true);
+      try {
+        const ver = versionOverride ?? appVersion;
+        const found = await checkForUpdates(ver, isTauri());
+        if (found) {
+          setUpdateCandidate(found);
+          const skipped = skippedOverride ?? settings.general.skippedUpdateVersion;
+          if (manual) {
+            setUpdateDialogOpen(true);
+          } else if (found.version !== skipped) {
+            toast.info(`${t.updateAvailable}: v${found.version}`, {
+              duration: 8000,
+              action: {
+                label: t.updateDownloadInstall,
+                onClick: () => setUpdateDialogOpen(true),
+              },
+            });
+          }
+        } else {
+          setUpdateCandidate(null);
+          if (manual) {
+            toast.success(`${t.updateUpToDate} (v${ver})`);
+          }
+        }
+      } catch (err) {
+        if (manual) {
+          toast.error(err instanceof Error ? err.message : String(err));
+        }
+      } finally {
+        setCheckingUpdate(false);
+      }
+    },
+    [
+      appVersion,
+      settings.general.skippedUpdateVersion,
+      t.updateAvailable,
+      t.updateDownloadInstall,
+      t.updateUpToDate,
+    ],
+  );
+
   useEffect(() => {
+    let updateTimer: number | undefined;
     async function boot() {
-      const [cfg, ov, caps] = await Promise.all([
+      const [cfg, ov, caps, ver] = await Promise.all([
         api.settingsLoad(),
         api.vaultOverview(),
         api.platformCapabilities(),
+        api.appVersion(),
       ]);
       setSettings(cfg);
       setCapabilities(caps);
+      setAppVersion(ver);
       setShowTelemetry(cfg.ssh.showTelemetryOnConnect);
       if (caps.formFactor !== "desktop") {
         setShowTouchKeybar(true);
@@ -217,8 +270,17 @@ export function App() {
         setHosts(hList);
         setSessions(sList);
       }
+      if (cfg.general.autoCheckUpdates && isTauri()) {
+        updateTimer = window.setTimeout(() => {
+          void runUpdateCheck(false, ver, cfg.general.skippedUpdateVersion);
+        }, 3500);
+      }
     }
     void boot();
+    return () => {
+      if (updateTimer !== undefined) window.clearTimeout(updateTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Cross-platform Background Lifecycle + Wall-Clock Idle Auto-Lock
@@ -671,6 +733,25 @@ export function App() {
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="right">{t.lockVault}</TooltipContent>
+              </Tooltip>
+            )}
+
+            {updateCandidate && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={`${t.updateAvailable} v${updateCandidate.version}`}
+                    onClick={() => setUpdateDialogOpen(true)}
+                    className="flex w-full items-center justify-center gap-1 rounded-lg border border-primary/40 bg-primary/12 py-1.5 text-[10.5px] font-semibold text-primary hover:bg-primary/20 cursor-pointer"
+                  >
+                    <Download className="size-3" />
+                    <span>v{updateCandidate.version}</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="right">
+                  {t.updateAvailable}: v{updateCandidate.version}
+                </TooltipContent>
               </Tooltip>
             )}
 
@@ -1390,10 +1471,15 @@ export function App() {
                 settings={settings}
                 hasMasterPassword={vault.hasMasterPassword}
                 capabilities={capabilities}
+                appVersion={appVersion}
+                updateCandidate={updateCandidate}
+                checkingUpdate={checkingUpdate}
                 t={t}
                 onChange={updateSettings}
                 onVaultChanged={() => void refreshVault()}
                 onHostsChanged={() => void refreshInventory()}
+                onCheckUpdate={() => void runUpdateCheck(true)}
+                onOpenUpdateDialog={() => setUpdateDialogOpen(true)}
               />
             )}
           </div>
@@ -1504,6 +1590,19 @@ export function App() {
         t={t}
         onTrust={(p) => void handleTrustHostKey(p)}
         onCancel={() => setHostKeyPrompt(null)}
+      />
+
+      <UpdateDialog
+        open={updateDialogOpen}
+        candidate={updateCandidate}
+        t={t}
+        onOpenChange={setUpdateDialogOpen}
+        onSkipVersion={(ver) =>
+          updateSettings({
+            ...settings,
+            general: { ...settings.general, skippedUpdateVersion: ver },
+          })
+        }
       />
 
       <Toaster richColors position="bottom-right" theme={resolvedDark ? "dark" : "light"} />

@@ -40,6 +40,7 @@ import { Switch } from "@/components/ui/switch";
 import { api, DEFAULT_SETTINGS, isTauri } from "@/lib/api";
 import type { Dict } from "@/lib/i18n";
 import { TERMINAL_THEMES } from "@/lib/terminal-themes";
+import type { UpdateCandidate } from "@/lib/updater";
 import { formatBytes } from "@/lib/utils";
 import type {
   AccentPreset,
@@ -72,10 +73,15 @@ interface SettingsViewProps {
   settings: AppSettings;
   hasMasterPassword: boolean;
   capabilities: PlatformCapabilities;
+  appVersion: string;
+  updateCandidate: UpdateCandidate | null;
+  checkingUpdate: boolean;
   t: Dict;
   onChange: (next: AppSettings) => void;
   onVaultChanged: () => void;
   onHostsChanged: () => void;
+  onCheckUpdate: () => void;
+  onOpenUpdateDialog: () => void;
 }
 
 const ACCENTS: { id: AccentPreset; label: string; dot: string }[] = [
@@ -96,10 +102,15 @@ export function SettingsView({
   settings,
   hasMasterPassword,
   capabilities,
+  appVersion,
+  updateCandidate,
+  checkingUpdate,
   t,
   onChange,
   onVaultChanged,
   onHostsChanged,
+  onCheckUpdate,
+  onOpenUpdateDialog,
 }: SettingsViewProps) {
   const [tab, setTab] = useState<SettingsTab>("general");
   const [storage, setStorage] = useState<StorageInfo | null>(null);
@@ -1103,90 +1114,142 @@ export function SettingsView({
           )}
 
           {tab === "storage" && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-3">
-                  <img
-                    src="/app-icon.png"
-                    alt="KiteSSH"
-                    className="size-8 rounded-lg shadow-xs"
-                  />
-                  <span>{t.secStorage} · KiteSSH v0.1.0</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4 text-xs">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-muted-foreground">{t.setDbPath}</span>
-                    {storage?.dbPath && (
+            <div className="space-y-5">
+              {/* App Version, Auto-Check Toggle & Manual Check for Updates */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src="/app-icon.png"
+                        alt="KiteSSH"
+                        className="size-9 rounded-xl shadow-xs"
+                      />
+                      <div>
+                        <div className="text-sm font-semibold">KiteSSH v{appVersion}</div>
+                        <div className="text-xs font-normal text-muted-foreground">
+                          {updateCandidate
+                            ? `${t.updateAvailable}: v${updateCandidate.version}`
+                            : t.updateUpToDate}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {updateCandidate && (
+                        <Button size="sm" onClick={onOpenUpdateDialog}>
+                          <Download className="size-3.5" />
+                          v{updateCandidate.version}
+                        </Button>
+                      )}
                       <Button
                         size="sm"
-                        variant="ghost"
-                        className="h-6 px-2 text-[11px]"
-                        onClick={() => void api.revealLocalPath(storage.dbPath)}
+                        variant="outline"
+                        disabled={checkingUpdate}
+                        onClick={onCheckUpdate}
                       >
-                        <ExternalLink className="size-3" />
-                        {t.openFolder}
+                        <RefreshCw
+                          className={`size-3.5 ${checkingUpdate ? "animate-spin" : ""}`}
+                        />
+                        {checkingUpdate ? t.updateChecking : t.updateCheckBtn}
                       </Button>
-                    )}
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <SettingRow title={t.updateAutoCheck}>
+                    <Switch
+                      checked={settings.general.autoCheckUpdates}
+                      onCheckedChange={(v) =>
+                        patch((d) => {
+                          d.general.autoCheckUpdates = v;
+                        })
+                      }
+                    />
+                  </SettingRow>
+                  <p className="text-[11.5px] leading-relaxed text-muted-foreground">
+                    {t.updatePrivacyNote}
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t.secStorage}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 text-xs">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-muted-foreground">{t.setDbPath}</span>
+                      {storage?.dbPath && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 px-2 text-[11px]"
+                          onClick={() => void api.revealLocalPath(storage.dbPath)}
+                        >
+                          <ExternalLink className="size-3" />
+                          {t.openFolder}
+                        </Button>
+                      )}
+                    </div>
+                    <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-[11px] break-all">
+                      {storage?.dbPath ?? "—"}
+                    </div>
                   </div>
-                  <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-[11px] break-all">
-                    {storage?.dbPath ?? "—"}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-muted-foreground">{t.setAuditDir}</span>
+                      {storage?.auditDir && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="h-6 px-2 text-[11px]"
+                          onClick={() => void api.revealLocalPath(storage.auditDir)}
+                        >
+                          <ExternalLink className="size-3" />
+                          {t.openFolder}
+                        </Button>
+                      )}
+                    </div>
+                    <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-[11px] break-all">
+                      {storage?.auditDir ?? "—"}
+                    </div>
                   </div>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-muted-foreground">{t.setAuditDir}</span>
-                    {storage?.auditDir && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-6 px-2 text-[11px]"
-                        onClick={() => void api.revealLocalPath(storage.auditDir)}
-                      >
-                        <ExternalLink className="size-3" />
-                        {t.openFolder}
-                      </Button>
-                    )}
-                  </div>
-                  <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 font-mono text-[11px] break-all">
-                    {storage?.auditDir ?? "—"}
-                  </div>
-                </div>
-                <Separator />
-                <SettingRow
-                  title={t.setAuditFootprint}
-                  desc={storage ? `${storage.auditCount} · ${formatBytes(storage.auditBytes)}` : "—"}
-                >
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={async () => {
-                      await api.storageClearRecordings();
-                      toast.success("Recordings cleared");
-                      await loadStorage();
-                    }}
+                  <Separator />
+                  <SettingRow
+                    title={t.setAuditFootprint}
+                    desc={storage ? `${storage.auditCount} · ${formatBytes(storage.auditBytes)}` : "—"}
                   >
-                    <Trash2 className="size-3.5" />
-                    {t.clearRecordings}
-                  </Button>
-                </SettingRow>
-                <Separator />
-                <SettingRow title={t.resetDefaults}>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      onChange(structuredClone(DEFAULT_SETTINGS));
-                      toast.success("Reset to defaults");
-                    }}
-                  >
-                    <RotateCcw className="size-3.5" />
-                    {t.resetDefaults}
-                  </Button>
-                </SettingRow>
-              </CardContent>
-            </Card>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={async () => {
+                        await api.storageClearRecordings();
+                        toast.success("Recordings cleared");
+                        await loadStorage();
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                      {t.clearRecordings}
+                    </Button>
+                  </SettingRow>
+                  <Separator />
+                  <SettingRow title={t.resetDefaults}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        onChange(structuredClone(DEFAULT_SETTINGS));
+                        toast.success("Reset to defaults");
+                      }}
+                    >
+                      <RotateCcw className="size-3.5" />
+                      {t.resetDefaults}
+                    </Button>
+                  </SettingRow>
+                </CardContent>
+              </Card>
+            </div>
           )}
         </div>
       </ScrollArea>

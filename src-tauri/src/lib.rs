@@ -324,6 +324,24 @@ struct StorageInfo {
 }
 
 #[tauri::command]
+fn app_version() -> String {
+    env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
+fn open_release_url(url: String) -> CmdResult<()> {
+    let trimmed = url.trim();
+    if !trimmed.starts_with("https://github.com/ciyuan1234/KiteSSH") {
+        return Err(DomainError::Validation(
+            "only official KiteSSH GitHub release URLs are permitted".into(),
+        )
+        .into());
+    }
+    protocols::open_external_url(trimmed)?;
+    Ok(())
+}
+
+#[tauri::command]
 fn platform_capabilities(state: State<'_, AppState>) -> PlatformCapabilities {
     PlatformCapabilities::for_current_target(state.vault.keychain_available())
 }
@@ -1085,8 +1103,14 @@ pub fn run() {
         }
     };
 
-    if let Err(e) = tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = builder
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+
+    if let Err(e) = builder
         .manage(state)
         .setup(|app| {
             #[cfg(any(target_os = "macos", target_os = "windows"))]
@@ -1122,6 +1146,8 @@ pub fn run() {
             vault_set_keychain,
             settings_load,
             settings_save,
+            app_version,
+            open_release_url,
             platform_capabilities,
             sync_export_file,
             sync_preview_file,

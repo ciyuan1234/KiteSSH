@@ -602,6 +602,11 @@ pub async fn launch_external_desktop(
     }
 }
 
+/// Opens an allow-listed external HTTPS URL (e.g. GitHub Release page) in the OS browser.
+pub fn open_external_url(url: &str) -> Result<(), DomainError> {
+    spawn_os_open(url)
+}
+
 /// Opens a local directory or file in Finder / Explorer / xdg-open.
 pub fn reveal_local_path(path: &str) -> Result<(), DomainError> {
     let trimmed = path.trim();

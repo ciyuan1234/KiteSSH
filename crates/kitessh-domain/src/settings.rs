@@ -85,6 +85,8 @@ pub struct GeneralSettings {
     pub theme_mode: ThemeModeSetting,
     pub accent: AccentPreset,
     pub density: UiDensity,
+    pub auto_check_updates: bool,
+    pub skipped_update_version: Option<String>,
 }
 
 impl Default for GeneralSettings {
@@ -94,6 +96,8 @@ impl Default for GeneralSettings {
             theme_mode: ThemeModeSetting::Light,
             accent: AccentPreset::IndigoSlate,
             density: UiDensity::Comfortable,
+            auto_check_updates: true,
+            skipped_update_version: None,
         }
     }
 }
@@ -225,5 +229,8 @@ mod tests {
         .expect("saved json");
         assert!(saved.security.default_record_audit);
         assert_eq!(saved.security.guard_strictness, GuardStrictness::Strict);
+        // Legacy settings JSON without updater fields defaults cleanly to auto-check enabled
+        assert!(saved.general.auto_check_updates);
+        assert!(saved.general.skipped_update_version.is_none());
     }
 }

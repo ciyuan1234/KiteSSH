@@ -42,6 +42,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     themeMode: "light",
     accent: "indigo_slate",
     density: "comfortable",
+    autoCheckUpdates: true,
+    skippedUpdateVersion: null,
   },
   terminal: {
     fontFamily: "SF Mono",
@@ -271,6 +273,19 @@ export const api = {
       return { sourcePath: "~/.ssh/config", imported: [], skipped: 2, needsCredentials: [] };
     }
     return invoke("ssh_config_import");
+  },
+
+  async appVersion(): Promise<string> {
+    if (!isTauri()) return "0.1.1";
+    return invoke("app_version");
+  },
+
+  async openReleaseUrl(url: string): Promise<void> {
+    if (!isTauri()) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    return invoke("open_release_url", { url });
   },
 
   async platformCapabilities(): Promise<PlatformCapabilities> {

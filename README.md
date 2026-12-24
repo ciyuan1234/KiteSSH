@@ -30,6 +30,7 @@ flowchart TD
   - **Safe `~/.ssh/config` Import**: Reads only explicitly declared `IdentityFile` paths, respects opt-in recording defaults, and never writes fake placeholder passwords.
 - **Daily Ops Tooling**: `@xterm/xterm` WebGL terminal with search (`⌘F`), persistent Command Snippets (`⌘J`), SFTP inline text editor (`⌘S`), streaming chunked resume transfers, agentless `/proc` telemetry, `-L` port forwarding, Semaphore batch execution with configurable `CommandGuard` (`Standard` / `Strict`), and `asciinema v2` replay.
 - **Local-First Offline Sync (Zero Cloud)**: Export/import auditable `.json` sync bundles with explicit scope toggles, opt-in Argon2id + AES-256-GCM encrypted credentials (`>=12`-char transfer passphrase), dry-run conflict diffs (`keep_local` / `prefer_incoming` / `keep_both`), and anti-MITM protection on `known_hosts`.
+- **Signed Auto-Updates & Update Notifications**: Uses Tauri v2's `tauri-plugin-updater` with embedded **Ed25519 public-key verification** against GitHub Releases (`latest.json`), live download progress, one-click restart, "Skip This Version", opt-out startup check toggle in Settings, and graceful manual-download fallback.
 
 ---
 
