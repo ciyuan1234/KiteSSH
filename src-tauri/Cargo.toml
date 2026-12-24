@@ -1,0 +1,38 @@
+[package]
+name = "kitessh-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "KiteSSH cross-platform Tauri v2 desktop/mobile shell powered by Rust SSH/Vault core."
+
+[lints]
+workspace = true
+
+[lib]
+name = "kitessh_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64.workspace = true
+directories.workspace = true
+futures.workspace = true
+kitessh-domain.workspace = true
+kitessh-ssh.workspace = true
+kitessh-vault.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-dialog = "2"
+tokio.workspace = true
+tokio-tungstenite = "0.26"
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid.workspace = true
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+portable-pty = "0.9"
+window-vibrancy = "0.8"

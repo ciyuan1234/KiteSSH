@@ -1,0 +1,37 @@
+[package]
+name = "kitessh-ssh"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Pure-Rust async SSH multiplexing, ProxyJump, PTY, SFTP, telemetry, port forwarding, batch ops, and asciinema v2 audit engine."
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono.workspace = true
+futures.workspace = true
+kitessh-domain.workspace = true
+kitessh-vault.workspace = true
+regex.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+hex.workspace = true
+tempfile.workspace = true
+tracing-subscriber.workspace = true
+
+[[bench]]
+name = "ssh_parsers_bench"
+harness = false

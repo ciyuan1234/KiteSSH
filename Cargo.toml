@@ -1,0 +1,78 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/kitessh-domain",
+    "crates/kitessh-vault",
+    "crates/kitessh-ssh",
+    "crates/kitessh-cli",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+
+[workspace.dependencies]
+# Internal crates
+kitessh-domain = { path = "crates/kitessh-domain" }
+kitessh-vault = { path = "crates/kitessh-vault" }
+kitessh-ssh = { path = "crates/kitessh-ssh" }
+
+# Async runtime & utilities
+tokio = { version = "1.47", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt", "io"] }
+futures = "0.3"
+base64 = "0.22"
+
+# SSH & SFTP
+russh = { version = "0.67.1", default-features = false, features = [
+    "ring",
+    "flate2",
+    "cipher-aes-cbc",
+    "cipher-aes-ctr",
+    "cipher-aes-gcm",
+    "kex-dh",
+    "kex-ecdh",
+    "key-ecdsa",
+    "key-rsa",
+    "key-encryption",
+    "hash-sha1",
+] }
+russh-sftp = "4.0.0"
+
+# Security & Storage
+argon2 = "0.6.0"
+aes-gcm = "0.11.1"
+zeroize = { version = "1.9.2", features = ["derive"] }
+keyring = "4.2.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+rand = "0.9"
+sha2 = "0.10"
+hex = "0.4"
+
+# Serialization, errors & telemetry
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+anyhow = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+regex = "1"
+directories = "6"
+
+# Testing & Benchmarking
+tempfile = "3"
+criterion = { version = "0.8.2", features = ["html_reports"] }
+clap = { version = "4", features = ["derive"] }

@@ -1,0 +1,85 @@
+name: Release Multi-OS Builds
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: macOS Apple Silicon (arm64)
+            platform: macos-latest
+            args: "--target aarch64-apple-darwin --bundles dmg,app"
+          - label: macOS Intel (x86_64)
+            platform: macos-latest
+            args: "--target x86_64-apple-darwin --bundles dmg,app"
+          - label: Windows (x64)
+            platform: windows-latest
+            args: "--bundles msi,nsis"
+          - label: Linux (x64 .deb & AppImage)
+            platform: ubuntu-22.04
+            args: "--bundles deb,appimage"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux Tauri system dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libdbus-1-dev libfuse2
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build & Upload Tauri Release Assets
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          releaseName: "KiteSSH ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          releaseBody: |
+            ## KiteSSH Multi-Platform Desktop Release
+
+            Installers built natively via GitHub Actions for:
+            - **macOS Apple Silicon (`.dmg`)** & **macOS Intel (`.dmg`)**
+            - **Windows x64 (`.msi` / `.exe`)**
+            - **Linux x64 (`.deb` / `.AppImage`)**
+
+            > Note: Binaries are currently unsigned open-source community builds. On macOS, you may need `xattr -cr /Applications/KiteSSH.app` or Right-Click → Open on first launch.
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}

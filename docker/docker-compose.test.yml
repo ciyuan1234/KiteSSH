@@ -1,0 +1,73 @@
+services:
+  bastion:
+    build:
+      context: .
+      dockerfile: sshd-alpine/Dockerfile
+    container_name: kitessh-test-bastion
+    hostname: bastion
+    ports:
+      - "127.0.0.1:2221:22"
+    networks:
+      - external_net
+      - internal_net
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  target-a:
+    build:
+      context: .
+      dockerfile: sshd-debian/Dockerfile
+    container_name: kitessh-test-target-a
+    hostname: target-a
+    ports:
+      - "127.0.0.1:2222:22"
+    networks:
+      - external_net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  target-b:
+    build:
+      context: .
+      dockerfile: sshd-debian/Dockerfile
+    container_name: kitessh-test-target-b
+    hostname: target-b
+    # Intentionally NO host ports exposed: reachable ONLY via bastion ProxyJump!
+    environment:
+      ENABLE_INTERNAL_HTTP: "1"
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  target-c:
+    build:
+      context: .
+      dockerfile: sshd-alpine/Dockerfile
+    container_name: kitessh-test-target-c
+    hostname: target-c
+    ports:
+      - "127.0.0.1:2223:22"
+    networks:
+      - external_net
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "22"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+networks:
+  external_net:
+    driver: bridge
+  internal_net:
+    driver: bridge
+    internal: true

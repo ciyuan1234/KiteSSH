@@ -1,0 +1,218 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Monaco", ui-monospace, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+}
+
+/* ============================================================================
+   macOS Frosted Glass — High-Contrast Light Mode (WCAG AA legible text)
+   ============================================================================ */
+:root {
+  --radius: 0.7rem;
+  --background: rgba(246, 248, 252, 0.80);
+  --foreground: #14161a;
+  --card: rgba(255, 255, 255, 0.80);
+  --card-foreground: #14161a;
+  --popover: rgba(255, 255, 255, 0.94);
+  --popover-foreground: #14161a;
+  --primary: #0066d6;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(15, 23, 42, 0.07);
+  --secondary-foreground: #14161a;
+  --muted: rgba(15, 23, 42, 0.055);
+  --muted-foreground: #4a505c;
+  --accent: rgba(15, 23, 42, 0.08);
+  --accent-foreground: #14161a;
+  --destructive: #c82820;
+  --destructive-foreground: #ffffff;
+  --border: rgba(15, 23, 42, 0.13);
+  --input: rgba(15, 23, 42, 0.19);
+  --ring: rgba(0, 102, 214, 0.55);
+  --sidebar: rgba(238, 241, 247, 0.68);
+  --sidebar-foreground: #14161a;
+  --sidebar-border: rgba(15, 23, 42, 0.12);
+  --sidebar-accent: rgba(15, 23, 42, 0.08);
+  --sidebar-accent-foreground: #14161a;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+}
+
+/* ============================================================================
+   macOS Frosted Glass — High-Contrast Charcoal Dark Mode (zero AI neon)
+   ============================================================================ */
+.dark {
+  --background: rgba(24, 25, 29, 0.84);
+  --foreground: #f4f5f8;
+  --card: rgba(38, 40, 46, 0.72);
+  --card-foreground: #f4f5f8;
+  --popover: rgba(34, 36, 42, 0.95);
+  --popover-foreground: #f4f5f8;
+  --primary: #5b96f8;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.09);
+  --secondary-foreground: #f1f2f5;
+  --muted: rgba(255, 255, 255, 0.065);
+  --muted-foreground: #b4b7c2;
+  --accent: rgba(255, 255, 255, 0.105);
+  --accent-foreground: #ffffff;
+  --destructive: #f05a56;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.20);
+  --ring: rgba(91, 150, 248, 0.6);
+  --sidebar: rgba(28, 29, 34, 0.70);
+  --sidebar-foreground: #eceef2;
+  --sidebar-border: rgba(255, 255, 255, 0.11);
+  --sidebar-accent: rgba(255, 255, 255, 0.10);
+  --sidebar-accent-foreground: #ffffff;
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --glass-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 12px 32px -12px rgba(0, 0, 0, 0.42);
+}
+
+/* Tasteful non-neon accent options */
+[data-accent="graphite"] {
+  --primary: #27272a;
+  --primary-foreground: #ffffff;
+  --ring: rgba(39, 39, 42, 0.45);
+}
+.dark[data-accent="graphite"] {
+  --primary: #e4e4e7;
+  --primary-foreground: #18181b;
+  --ring: rgba(228, 228, 231, 0.45);
+}
+
+[data-accent="emerald"] {
+  --primary: #1a7c51;
+  --primary-foreground: #ffffff;
+  --ring: rgba(26, 124, 81, 0.45);
+}
+.dark[data-accent="emerald"] {
+  --primary: #3fb984;
+  --primary-foreground: #0b1f16;
+  --ring: rgba(63, 185, 132, 0.5);
+}
+
+[data-accent="amber"] {
+  --primary: #b46312;
+  --primary-foreground: #ffffff;
+  --ring: rgba(180, 99, 18, 0.45);
+}
+.dark[data-accent="amber"] {
+  --primary: #e09a3e;
+  --primary-foreground: #1f1404;
+  --ring: rgba(224, 154, 62, 0.5);
+}
+
+/* Ambient backdrop for non-vibrancy platforms (Web / Linux / Mobile) */
+.web-glass-canvas {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(147, 197, 253, 0.34), transparent 46%),
+    radial-gradient(circle at 86% 24%, rgba(216, 180, 254, 0.26), transparent 44%),
+    radial-gradient(circle at 60% 88%, rgba(167, 243, 208, 0.22), transparent 48%),
+    linear-gradient(135deg, #e7ecf5 0%, #f2f4f8 52%, #e9edf5 100%);
+}
+.dark .web-glass-canvas {
+  background:
+    radial-gradient(circle at 14% 20%, rgba(96, 125, 175, 0.22), transparent 46%),
+    radial-gradient(circle at 84% 26%, rgba(120, 110, 150, 0.18), transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(82, 118, 118, 0.15), transparent 50%),
+    linear-gradient(135deg, #1a1c20 0%, #22242a 55%, #181a1e 100%);
+}
+
+.glass-surface {
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.glass-card {
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* Cross-platform Safe Area helpers (iOS notch/Dynamic Island, Android gesture bar, HarmonyOS) */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  button:focus-visible,
+  a:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 32%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--muted-foreground) 52%, transparent);
+}
+
+.xterm {
+  padding: 10px 12px;
+  height: 100%;
+}
+.xterm-viewport {
+  overflow-y: auto !important;
+}

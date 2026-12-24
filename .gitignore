@@ -1,0 +1,28 @@
+# Rust
+/target
+Cargo.lock.bak
+
+# Frontend
+/node_modules
+/dist
+.vite
+
+# Local runtime data & secrets (never commit real user data)
+*.db
+*.db-shm
+*.db-wal
+*.cast
+*.kitessh.part
+.env
+.env.*
+
+# macOS / OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+.idea/
+
+# Note: docker/keys/ contains ONLY disposable local/CI test fixture keys for Docker containers.
